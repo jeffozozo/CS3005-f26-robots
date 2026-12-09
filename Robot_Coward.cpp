@@ -19,6 +19,10 @@ private:
     int m_asked_dir = 0;                // direction we asked to move last turn (0 = didn't move)
     int m_asked_r = -1, m_asked_c = -1; // where we were when we asked
 
+    // for sweeping so i can shoot people
+    int m_radar_tick = 0;
+    int m_sweep = 0;
+
     // direction tables, static so choose_move and get_radar_direction share one copy
     //                                 dir:  0  1  2  3  4  5  6  7  8
     static constexpr int diag_in[9]   = {      0, 8, 0, 2, 0, 4, 0, 6, 0 }; // forward + inward
@@ -236,7 +240,7 @@ public:
         }
 
         // Rule 0.5: we see a live robot, hunt it if we're healthy, back off if we're hurt
-        const int HUNT_HP = 50; // hunt at or above this health, avoid below it
+        const int HUNT_HP = 75; // hunt at or above this health, avoid below it
         const int FLAME_RANGE = 4; // flamethrower range, same as get_shot_location
         const RadarObj* enemy = nullptr;
         int enemy_dist = 999;
@@ -407,7 +411,14 @@ public:
         if(dir != 0 && !is_safe(ahead_r, ahead_c)) {
             radar_direction = 0; // if the next cell is not safe, look all around
         } else {
-            radar_direction = dir;} // look where we're going
+            m_radar_tick++;
+            if(m_radar_tick % 2 == 0) { // every even turn look where we're going
+                radar_direction = dir;
+            } else { // on odd turns look around for enemis
+                m_sweep = m_sweep % 8 +1;
+                radar_direction = m_sweep;
+            }
+        }
     }
 
 };
