@@ -303,14 +303,14 @@ void get_move_direction(int& move_direction, int& move_distance) override
     if (target_pos_row == -1 && target_pos_col == -1) {
         // Set target position to the nearest wall
         if (current_row < m_board_row_max / 2) {
-            target_pos_row = 0; // Move towards top wall
+            target_pos_row = std::rand() % (m_board_row_max / 4); // Move towards top wall
         } else {
-            target_pos_row = m_board_row_max - 1; // Move towards bottom wall
+            target_pos_row = std::rand() % (m_board_row_max / 4) + (3 * m_board_row_max / 4); // Move towards bottom wall
         }
         if (current_col < m_board_col_max / 2) {
-            target_pos_col = 0; // Move towards left wall
+            target_pos_col = std::rand() % (m_board_col_max / 4); // Move towards left wall
         } else {
-            target_pos_col = m_board_col_max - 1; // Move towards right wall
+            target_pos_col = std::rand() % (m_board_col_max / 4) + (3 * m_board_col_max / 4); // Move towards right wall
         }
     }
     if (current_row == target_pos_row && current_col == target_pos_col) {
