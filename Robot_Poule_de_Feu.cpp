@@ -17,7 +17,7 @@ private:
     bool fixed_radar = false; // Tracks whether radar is locked on a target
     const int max_range = 4; // Maximum range of the flamethrower
     std::set<std::pair<int, int>> obstacles_memory; // Memory of obstacles
-    int arena_direction = 0;
+    int arena_location = 0;
 
     // Helper function to calculate Manhattan distance
     int calculate_distance(int row1, int col1, int row2, int col2) const 
@@ -82,7 +82,7 @@ public:
         } 
         else
         {
-	    if (arena_location = 0)
+	    if (arena_location == 0)
 	    {
 	        radar_direction += 3;
 	    }
@@ -99,6 +99,8 @@ public:
 	    if (radar_direction < 1) radar_direction += 8;
 	    if (radar_direction > 8) radar_direction -= 8;
             radar_direction_out = radar_direction;
+    
+	}
     }
 
     // Process the radar results and update the target and obstacles
@@ -143,7 +145,7 @@ public:
                 fixed_radar = false;
             }
         }
-	if (m_move == 0) {
+	if (get_move_speed() == 0) {
 		shot_row = std::rand() % (m_board_row_max+1);
 		shot_col = std::rand() % (m_board_col_max+1);
         	return true; // No valid target to shoot

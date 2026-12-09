@@ -175,15 +175,22 @@ public:
         if(abort) { pursuing=false; cooldown=3; }
     }
     bool get_shot_location(int& shot_row,int& shot_col) override {
-        int best=0, nearest=100000;
-        for(int r=0;r<m_board_row_max;++r) for(int c=0;c<m_board_col_max;++c) {
-            Cell aim{r,c}; int count=0, close=100000;
-            for(Cell e:enemies) if(hits(pos,aim,e)) { ++count; close=std::min(close,dist(pos,e)); }
-            if(count>best||(count>0&&count==best&&close<nearest)) { best=count; nearest=close; shot_row=r; shot_col=c; }
+        int nearest=5;
+        for (Cell e : enemies) {
+            int range=dist(pos,e);
+            if (range>=1 && range<nearest) {
+                nearest=range;
+                shot_row=e.first;
+                shot_col=e.second;
+            }
         }
-        if(best) { noShot=0; pursuing=false; planned={}; return true; }
-        return false;
+        if (nearest==5) return false;
+        noShot=0;
+        pursuing=false;
+        planned={};
+        return true;
     }
+
     void get_move_direction(int& direction,int& distance) override {
         direction=distance=0; planned={};
         if(!get_move_speed()) return;
