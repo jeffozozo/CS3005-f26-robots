@@ -276,6 +276,16 @@ public:
             clear_target(); // Clear target after shooting
             return true;
         }
+        if (round % 5 == 0) // Occasionally shoot in a random direction to avoid predictability
+        {
+            int current_row, current_col;
+            get_current_location(current_row, current_col);
+            int random_direction = (std::rand() % 8) + 1; // Random direction (1-8)
+            int distance = std::min(get_move_speed(), std::max(m_board_row_max, m_board_col_max)); // Shoot as far as possible
+            shot_row = current_row + directions[random_direction].first * distance;
+            shot_col = current_col + directions[random_direction].second * distance;
+            return true;
+        }
         return false;
     }
 
