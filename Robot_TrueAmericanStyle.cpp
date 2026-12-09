@@ -17,8 +17,8 @@ private:
     std::vector<std::pair<int, int>> robots_memory2;
     std::vector<std::pair<int, int>> robots_memory3;
     int scan1 = 1;
-    int scan2 = 1;
-    int scan3 = 1;
+    int scan2 = 6;
+    int scan3 = 4;
     int radar_direction = 1; // Radar scanning direction (1-8)
     bool fixed_radar = false; // Tracks whether radar is locked on a target
     std::set<std::pair<int, int>> obstacles_memory; // Memory of obstacles
