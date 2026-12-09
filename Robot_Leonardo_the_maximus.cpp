@@ -14,7 +14,6 @@ class Robot_Leonardo_the_maximus : public RobotBase
 private:
     using Position = std::pair<int, int>;
 
-    // Remember terrain separately from temporary enemy sightings.
     struct CellMemory
     {
         char terrain = '?';
@@ -45,7 +44,6 @@ private:
     int previous_armor = 5;
     int damage_received = 0;
     int armor_lost = 0;
-    // Rolling damage history detects repeated small hits before armor is gone.
     std::array<int, 3> recent_damage = {0, 0, 0};
     std::array<int, 3> recent_armor_loss = {0, 0, 0};
     int pressure_turns = 0;
@@ -55,7 +53,6 @@ private:
     bool movement_pending = false;
     Position move_start = {-1, -1};
     Move attempted_move;
-    // V7-C: Opening deployment is independent of the V7-T tracking experiment.
     Move deployment_move;
 
     bool in_bounds(const Position& p) const
@@ -85,8 +82,6 @@ private:
         return type == 'M' || type == 'P' || type == 'F' || type == 'X';
     }
 
-    // A failed or shortened move provides evidence of an obstruction,
-    // but not necessarily a permanent obstacle. Reconsider it later.
     void update_position()
     {
         int row, col;
@@ -114,7 +109,6 @@ private:
             }
             cell.last_seen = turn;
             cell.enemy_seen = -1000000;
-            // A stationary robot may be sitting on a pit or flame.
             if (get_move_speed() == 0)
             {
                 cell.terrain = 'P';
@@ -127,9 +121,6 @@ private:
         current = actual;
     }
 
-    // Use the documented cardinal scan and our arena's diagonal pattern
-    // to predict coverage. For empty diagonal cells, only trust the center
-    // line: another student's arena may implement the side cells differently.
     std::set<Position> radar_cells(int direction, bool conservative) const
     {
         std::set<Position> cells;
@@ -174,7 +165,6 @@ private:
         return cells;
     }
 
-    // Retain living enemy sightings only briefly; they may move next turn.
     bool recent_enemy(const CellMemory& cell, int age = 2) const
     {
         return turn - cell.enemy_seen <= age;
@@ -190,8 +180,6 @@ private:
         return nearest;
     }
 
-    // Score potential exposure to observed and recently observed enemies.
-    // Radar does not reveal weapon types, so assume nearby robots may be dangerous.
     double threat_cost(const Position& p) const
     {
         double cost = 0.0;
@@ -203,11 +191,9 @@ private:
             }
             int d = distance_between(p, location);
             double weight = cell.enemy_seen == turn ? 1.0 : 0.35;
-            // Close-range threats matter more than distant railgun opponents.
             double danger = d <= 1 ? 95.0 : d <= 4 ? 16.0 * (5 - d) : d <= 7 ? 3.0 * (8 - d) : 0.0;
             int dr = std::abs(p.first - location.first);
             int dc = std::abs(p.second - location.second);
-            // Straight or diagonal alignment makes detection by common radar scans easier.
             if (dr <= 1 || dc <= 1 || std::abs(dr - dc) <= 1)
             {
                 danger += 5.0;
@@ -217,8 +203,6 @@ private:
         return cost;
     }
 
-    // Never cross known hazards. During emergency retreat, limited exploration
-    // of unknown cells is preferable to remaining under concentrated fire.
     Move choose_move(bool escape) const
     {
         Move best;
@@ -249,20 +233,15 @@ private:
                 if (escape)
                 {
                     score += 1.6 * (original_threat - threat_cost(p)) + 10.0 * step;
-                    // Prefer a clear first cell and avoid being cornered.
                     score += 1.5 * std::min(edge, 3);
-                    // A nearby enemy can move before the next scan. Prefer
-                    // destinations with more distance from all fresh contacts.
                     if (!enemies.empty())
                     {
                         score += 3.0 * std::min(6, nearest_enemy(p));
                     }
-                    // Avoid repeating a failed or recent retreat destination.
                     if (damage_received > 0 && !movement_pending && p == move_start)
                     {
                         score -= 15.0;
                     }
-                    // Do not move closer to a confirmed immediate threat.
                     if (!enemies.empty() && nearest_enemy(p) <= 1)
                     {
                         continue;
@@ -272,7 +251,6 @@ private:
                 {
                     score += 2.0 * step + 0.5 * std::min(edge, 5) - threat_cost(p);
                     score += std::min(8, std::max(0, turn - cell.last_seen)) * 0.5;
-                    // Move toward distant, recent contacts when searching for survivors.
                     for (const auto& [location, info] : memory)
                     {
                         if (recent_enemy(info, 3) && distance_between(p, location) > 4)
@@ -316,8 +294,6 @@ private:
         return is_hazard(cell.terrain) || recent_enemy(cell, 1) || cell.blocked_until >= turn;
     }
 
-    // Scan a promising route before walking it. Only execute a deployment
-    // move whose entire path is confirmed clear this turn or the previous turn.
     Move choose_deployment(bool require_clear) const
     {
         Move best;
@@ -340,7 +316,6 @@ private:
                 {
                     break;
                 }
-                // A retreat from immediate danger is handled by the original V6 logic.
                 if (nearest_enemy(p) <= 4 || threat_cost(p) > threat_cost(current) + 3.0)
                 {
                     break;
@@ -358,7 +333,6 @@ private:
                         exits++;
                     }
                 }
-                // Unknown adjacent cells are possible exits, not guaranteed exits.
                 if (exits < 2)
                 {
                     continue;
@@ -384,8 +358,6 @@ private:
 
     int move_limit = 0;
 
-    // Predict railgun intersections using the same DDA approach as Arena.cpp.
-    // Only directly observed opponents are used to select a shot.
     int shot_hits(const Position& target) const
     {
         int dr = target.first - current.first;
@@ -431,7 +403,6 @@ public:
         recent_armor_loss[(turn - 1) % 3] = armor_lost;
         int damage_sum = recent_damage[0] + recent_damage[1] + recent_damage[2];
         int armor_sum = recent_armor_loss[0] + recent_armor_loss[1] + recent_armor_loss[2];
-        // Require fresh damage so an old hit does not cause endless retreat.
         under_pressure = damage_received >= 20 || armor_lost >= 2 || (damage_received > 0 && (damage_sum >= 25 || armor_sum >= 2)) || (get_health() <= 35 && damage_received >= 8);
         pressure_turns = under_pressure ? pressure_turns + 1 : 0;
         move_limit = std::max(0, get_move_speed());
@@ -451,9 +422,6 @@ public:
                 nearby_contact = nearby_contact || distance_between(current, location) <= 2;
             }
         }
-        // V5: Scan for distant targets immediately unless the opening is dangerous.
-        // Under pressure, use long-range radar unless a recent nearby contact
-        // warrants a local check. A local check must be followed by a long scan.
         bool local_check = (turn == 1 && under_pressure) || (under_pressure && nearby_contact && scan_direction != 0 && turn - last_scan[0] >= 3) || (!under_pressure && !tracking && turn % 6 == 0);
         Move route_scan;
         if (opening_deployment() && !under_pressure && !nearby_contact && corner_distance(current) > 0)
@@ -484,8 +452,6 @@ public:
                 double score = std::min(12, turn - last_scan[direction]) * (under_pressure ? 5.0 : 2.0) + tie_break(generator);
                 if (under_pressure)
                 {
-                    // Broaden the search when taking fire, instead of repeatedly
-                    // scanning a target that may not be the source of the damage.
                     score += direction == scan_direction && pressure_turns > 1 ? -25.0 : 0.0;
                 }
                 for (const Position& p : cells)
@@ -548,8 +514,6 @@ public:
                 cell.enemy_seen = -1000000;
             }
         }
-        // An omitted cell in the documented scan is empty, not an enemy.
-        // Do not infer empty cells from an ambiguous diagonal side ray.
         for (const Position& p : radar_cells(scan_direction, true))
         {
             if (occupied.count(p) == 0)
@@ -565,12 +529,7 @@ public:
 
     bool get_shot_location(int& shot_row, int& shot_col) override
     {
-        // Survival overrides shooting when recent damage suggests concentrated fire.
-        // Unlike the first version, emergency retreat is not subject to a cooldown
-        // or a requirement that the complete route was previously scanned.
         int nearest = nearest_enemy(current);
-        // V6: Do not wait through an unlocated attack that deals at least 10 HP.
-        // Keep the existing retreat rules for detected enemies and heavy fire.
         bool unseen_attack = enemies.empty() && damage_received >= 10;
         if (move_limit > 0 && (under_pressure || nearest <= 1 || unseen_attack))
         {
@@ -581,8 +540,6 @@ public:
                 bool improves = threat_cost(destination) < threat_cost(current) - 5.0;
                 bool no_contacts = enemies.empty();
                 bool severe = damage_received >= 30 || armor_lost >= 2 || get_health() <= 35;
-                // Incoming damage can originate outside the scan. Do not let an
-                // unrelated distant contact prevent an emergency reposition.
                 bool plausible_escape = escape.distance >= 2 && threat_cost(destination) <= threat_cost(current) + 3.0;
                 if (improves || ((under_pressure || unseen_attack) && (no_contacts || (severe && plausible_escape))))
                 {
@@ -593,8 +550,6 @@ public:
                 }
             }
         }
-        // Emergency movement above always takes precedence. Do not abandon
-        // multi-target attacks or approach any confirmed close-range enemy.
         if (opening_deployment() && !under_pressure && damage_received < 10 && nearest > 4 && corner_distance(current) > 0)
         {
             Move candidate = choose_deployment(true);
@@ -645,8 +600,6 @@ public:
         {
             return false;
         }
-        // Do not surrender a multi-hit opportunity. Retreat only from an
-        // immediate threat when a known clear path substantially improves distance.
         if (best_hits == 1 && nearest <= 2 && move_limit > 0 && turn - last_retreat >= 3)
         {
             Move escape = choose_move(true);
@@ -672,8 +625,6 @@ public:
         {
             return;
         }
-        // In the opening, hold a good corner or wait for a verified route.
-        // Never suppress the original emergency escape decision.
         if (opening_deployment() && retreat_move.distance == 0)
         {
             if (deployment_move.distance > 0)
@@ -686,8 +637,6 @@ public:
             }
             return;
         }
-        // Search from a fixed position for a few turns before relocating.
-        // This lets directional radar sweep the area without unnecessary movement.
         if (retreat_move.distance == 0 && !under_pressure && enemies.empty() && quiet_turns % 4 != 0)
         {
             return;
