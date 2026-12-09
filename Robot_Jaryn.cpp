@@ -224,7 +224,7 @@ public:
         }
         
         //every x number of rounds, scan in a random direction to get more info on the board and to avoid getting stuck in a loop of scanning the same direction over and over again.
-        if (round % 5 == 0 or current_direction == 0)
+        if (round % 3 == 0 or current_direction == 0)
         {
             current_direction = (std::rand() % 8) + 1; // Random direction (1-8)
         }
@@ -354,9 +354,14 @@ void get_move_direction(int& move_direction, int& move_distance) override
         direction = 0; // No movement needed
     }
     distance = std::max(std::abs(row_diff), std::abs(col_diff));
+    if (round % 5 == 0 or direction == 0)
+    {
+        direction = (std::rand() % 8) + 1; // Random direction (1-8)
+    }
     //check for obstacles or pits in the way and adjust direction and distance accordingly, if an obstacle or pit is in the way, move around it.
     //%8+1 until no obstical found in the way, if all 8 directions are blocked, stay in place.
     //make sure while checking for all spots that would be in the way, to check for obstacles and pits, if any are found, move around them.
+    
     if (are_obsticales(direction, distance, current_row, current_col)) {
         for (int i = 1; i <= 8; ++i) {
             int new_direction = (direction + i - 1) % 8 + 1; // Cycle through directions
