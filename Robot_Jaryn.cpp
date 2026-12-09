@@ -273,7 +273,9 @@ public:
         {
             shot_row = to_shoot_row;
             shot_col = to_shoot_col;
-            clear_target(); // Clear target after shooting
+            if (std::rand() % 2 == 0){
+                clear_target(); // Clear target after shooting
+            }
             return true;
         }
         if (round % 5 == 0) // Occasionally shoot in a random direction to avoid predictability
