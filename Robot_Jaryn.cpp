@@ -278,6 +278,31 @@ public:
             }
             return true;
         }
+        if (std::rand() % 10 == 0) //occasionally shoot the corners to prevent corners from being safe spots for enemies to hide in
+        {
+            int current_row, current_col;
+            get_current_location(current_row, current_col);
+            int random_corner = std::rand() % 4; // Random corner (0-3)
+            switch (random_corner) {
+                case 0: // Top-left corner
+                    shot_row = 0;
+                    shot_col = 0;
+                    break;
+                case 1: // Top-right corner
+                    shot_row = 0;
+                    shot_col = m_board_col_max - 1;
+                    break;
+                case 2: // Bottom-left corner
+                    shot_row = m_board_row_max - 1;
+                    shot_col = 0;
+                    break;
+                case 3: // Bottom-right corner
+                    shot_row = m_board_row_max - 1;
+                    shot_col = m_board_col_max - 1;
+                    break;
+            }
+            return true;
+        }
         if (round % 5 == 0) // Occasionally shoot in a random direction to avoid predictability
         {
             int current_row, current_col;
