@@ -316,13 +316,13 @@ void get_move_direction(int& move_direction, int& move_distance) override
     if (current_row == target_pos_row && current_col == target_pos_col) {
         // If at the target position, set the next target position along the wall
         if (target_pos_row == 0) {
-            target_pos_col = m_board_col_max; // Move right along top wall
+            target_pos_col = std::rand() % (m_board_col_max / 4) + (3 * m_board_col_max / 4); // Move right along top wall
         } else if (target_pos_row == m_board_row_max - 1) {
-            target_pos_col = 0; // Move left along bottom wall
+            target_pos_col = std::rand() % (m_board_col_max / 4); // Move left along bottom wall
         } else if (target_pos_col == 0) {
-            target_pos_row = m_board_row_max; // Move down along left wall
+            target_pos_row = std::rand() % (m_board_row_max / 4) + (3 * m_board_row_max / 4); // Move down along left wall
         } else if (target_pos_col == m_board_col_max - 1) {
-            target_pos_row = 0; // Move up along right wall
+            target_pos_row = std::rand() % (m_board_row_max / 4); // Move up along right wall
         }
         //need to check if at the corner of the wall and if so, move along the wall in a clockwise direction, if an obstacle is in the way, move around it.
         if ((current_row == 0 && current_col == 0) || (current_row == 0 && current_col == m_board_col_max - 1) ||
