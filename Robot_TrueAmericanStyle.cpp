@@ -110,7 +110,7 @@ public:
     {
 	if(target_scan&&countrobots() == 1)
 	{
-	target_scan == false;
+	target_scan = false;
 	if(static_cast<int>(robots_memory1.size()))
 	{
 	update_scan(scan1);
@@ -132,7 +132,7 @@ public:
 	}
 	else
 	{
-	target_scan == true;
+	target_scan = true;
 	int num;
 	while(true)
 	{
