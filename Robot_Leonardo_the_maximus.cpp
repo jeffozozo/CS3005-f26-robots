@@ -9,9 +9,9 @@
 #ifndef BOT_MOVE
 #define BOT_MOVE 2
 #define BOT_SCAN 0
-#define BOT_MOVE_POLICY 0
+#define BOT_MOVE_POLICY 2
 #define BOT_WEAPON grenade
-#define BOT_START_SCAN 6
+#define BOT_START_SCAN 1
 #endif
 
 class Robot_Vanguard final : public RobotBase {
